@@ -6,92 +6,118 @@
 <title>Tracker Tim PKM-KC — SMART-PYROCARTRIDGE</title>
 <style>
   :root{
-    --bg:#0f2e2b; --bg2:#14532d; --card:#ffffff; --ink:#1f2937; --muted:#6b7280;
-    --teal:#0d9488; --teal-dark:#0f766e; --gold:#d4a017; --line:#e5e7eb;
-    --red:#dc2626; --amber:#d97706; --green:#16a34a;
+    --bg:#f4f7f5; --surface:#ffffff; --surface-2:#eaf1ec; --text:#17201c; --dim:#5b6b62;
+    --border:#dce5df; --accent:#0e6b5c; --accent-dark:#0a3d33; --ember:#e86a17; --amber:#b97f10;
+    --radius:14px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#101613; --surface:#182019; --surface-2:#1f2a22; --text:#e7efe9; --dim:#9db3a6; --border:#2b3a30; --accent:#2fbfa3; }
   }
   *{box-sizing:border-box; margin:0; padding:0;}
-  body{font-family:'Segoe UI',system-ui,sans-serif; background:#f3f4f1; color:var(--ink);}
-  header{background:linear-gradient(135deg,var(--bg),var(--bg2)); color:#fff; padding:28px 20px 22px;}
-  header .wrap{max-width:1000px; margin:0 auto;}
-  header h1{font-size:22px; letter-spacing:.3px;}
-  header p{opacity:.85; font-size:13px; margin-top:4px;}
-  .overall{margin-top:16px; background:rgba(255,255,255,.15); border-radius:999px; height:14px; overflow:hidden;}
-  .overall > div{height:100%; background:var(--gold); width:0%; transition:width .4s;}
-  .overall-label{font-size:12px; margin-top:6px; opacity:.9;}
-  #syncStatus{font-size:12px; margin-top:8px; display:inline-block; background:rgba(255,255,255,.15); padding:3px 10px; border-radius:999px;}
-  main{max-width:1000px; margin:0 auto; padding:20px 16px 60px;}
-  section{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; margin-bottom:18px;}
-  section h2{font-size:16px; margin-bottom:4px; color:var(--teal-dark);}
-  section .hint{font-size:12px; color:var(--muted); margin-bottom:12px;}
+  body{font-family:'Avenir Next',system-ui,-apple-system,'Segoe UI',sans-serif; background:var(--bg); color:var(--text);}
+  .wrap{max-width:1000px; margin:0 auto; padding:18px 16px 60px;}
+  /* Hero */
+  .hero{background:linear-gradient(135deg,var(--accent-dark),var(--accent)); color:#fff; border-radius:20px; padding:24px; display:flex; gap:24px; flex-wrap:wrap; align-items:center; margin-bottom:16px;}
+  @media (prefers-color-scheme: dark){ .hero{background:linear-gradient(135deg,#0a2e27,#0e6b5c);} }
+  .hero .left{flex:1 1 220px;}
+  .hero .label{font-size:12px; text-transform:uppercase; letter-spacing:1.2px; opacity:.8;}
+  .hero .big{font-size:52px; font-weight:700; line-height:1.05; margin:4px 0;}
+  .hero .sub{font-size:13px; opacity:.85;}
+  .hero .bar{margin-top:14px; background:rgba(255,255,255,.22); border-radius:999px; height:10px; overflow:hidden;}
+  .hero .bar > div{height:100%; background:#fff; width:0%; transition:width .4s;}
+  .hero .stats{display:flex; gap:12px; flex-wrap:wrap;}
+  .stat{background:rgba(255,255,255,.13); border-radius:var(--radius); padding:12px 16px; min-width:104px;}
+  .stat b{font-size:20px; display:block;}
+  .stat span{font-size:11px; opacity:.85; text-transform:uppercase; letter-spacing:.5px;}
+  #syncStatus{display:inline-block; margin-top:14px; font-size:12px; background:rgba(255,255,255,.16); padding:4px 12px; border-radius:999px;}
+  .title-block{margin:4px 2px 14px;}
+  .title-block h1{font-size:20px;}
+  .title-block p{font-size:13px; color:var(--dim); margin-top:3px;}
+  /* Nav pill */
+  nav.pills{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px; position:sticky; top:10px; z-index:5;}
+  nav.pills a{text-decoration:none; color:var(--text); background:var(--surface); border:1px solid var(--border); padding:8px 16px; border-radius:999px; font-size:13px; font-weight:600;}
+  nav.pills a:hover{border-color:var(--accent); color:var(--accent);}
+  /* Sections */
+  section{background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:18px; margin-bottom:18px;}
+  section h2{font-size:16px; margin-bottom:4px;}
+  section .hint{font-size:12px; color:var(--dim); margin-bottom:12px;}
   .row{display:flex; gap:8px; flex-wrap:wrap;}
-  input,select,button{font:inherit; font-size:14px;}
-  input[type=text],input[type=date],select{padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:#fff;}
-  button{background:var(--teal); color:#fff; border:none; padding:8px 14px; border-radius:8px; cursor:pointer;}
-  button:hover{background:var(--teal-dark);}
-  button.ghost{background:#fff; color:var(--teal-dark); border:1px solid var(--teal);}
-  button.danger{background:#fff; color:var(--red); border:1px solid #fecaca; padding:4px 8px; font-size:12px;}
-  .chips{display:flex; gap:8px; flex-wrap:wrap;}
-  .chip{background:#f0fdfa; border:1px solid #99f6e4; color:var(--teal-dark); padding:5px 12px; border-radius:999px; font-size:13px; display:flex; gap:8px; align-items:center;}
-  .chip button{background:none; color:var(--red); padding:0; font-size:14px;}
-  .cat{margin-top:14px;}
-  .cat h3{font-size:13px; text-transform:uppercase; letter-spacing:.6px; color:var(--muted); margin-bottom:8px;}
-  .item{display:flex; align-items:center; gap:10px; padding:9px 10px; border:1px solid var(--line); border-radius:10px; margin-bottom:8px; flex-wrap:wrap;}
-  .item .name{flex:1 1 200px; font-size:14px;}
-  .item input[type=range]{flex:0 1 130px; accent-color:var(--teal);}
-  .item .pct{width:42px; text-align:right; font-weight:600; font-size:13px;}
-  .item select{max-width:150px;}
-  .phase{display:flex; gap:10px; align-items:flex-start; padding:10px; border:1px solid var(--line); border-radius:10px; margin-bottom:8px; flex-wrap:wrap;}
-  .phase .dot{width:12px; height:12px; border-radius:50%; background:#d1d5db; margin-top:5px; flex:none;}
-  .phase.done .dot{background:var(--green);} .phase.doing .dot{background:var(--amber);}
-  .phase .pname{flex:1 1 240px;} .phase .pname b{font-size:14px; display:block;} .phase .pname span{font-size:12px; color:var(--muted);}
-  table{width:100%; border-collapse:collapse; font-size:14px;}
-  th,td{padding:8px 6px; border-bottom:1px solid var(--line); text-align:left; vertical-align:middle;}
-  th{font-size:12px; text-transform:uppercase; letter-spacing:.5px; color:var(--muted);}
-  .badge{font-size:11px; padding:2px 8px; border-radius:999px; font-weight:600;}
-  .b-belum{background:#f3f4f6; color:#374151;} .b-proses{background:#fef3c7; color:#92400e;}
-  .b-terhambat{background:#fee2e2; color:#991b1b;} .b-selesai{background:#dcfce7; color:#166534;}
-  .taskform{display:grid; grid-template-columns:2fr 1fr 1fr 1fr auto; gap:8px; margin-bottom:12px;}
+  input,select,button{font:inherit; font-size:14px; color:var(--text);}
+  input[type=text],input[type=date],input[type=search],select{padding:8px 10px; border:1px solid var(--border); border-radius:10px; background:var(--surface);}
+  button{background:var(--accent); color:#fff; border:none; padding:8px 14px; border-radius:10px; cursor:pointer; font-weight:600;}
+  button.ghost{background:var(--surface); color:var(--accent); border:1px solid var(--accent);}
+  button.danger{background:var(--surface); color:#dc2626; border:1px solid #fecaca; padding:4px 9px; font-size:12px;}
+  button.step{background:var(--surface-2); color:var(--accent); border:1px solid var(--border); padding:6px 12px; font-size:13px;}
+  /* Tugas */
+  .taskform{display:grid; grid-template-columns:2fr 1fr 1fr 1fr auto; gap:8px; margin-bottom:10px;}
   @media(max-width:700px){ .taskform{grid-template-columns:1fr 1fr;} }
-  footer{text-align:center; font-size:12px; color:var(--muted); padding:0 16px 30px;}
+  .filters{display:grid; grid-template-columns:2fr 1fr 1fr; gap:8px; margin-bottom:12px;}
+  @media(max-width:700px){ .filters{grid-template-columns:1fr;} }
+  .task-card{display:flex; gap:10px; align-items:center; border:1px solid var(--border); border-radius:12px; padding:11px 12px; margin-bottom:8px; flex-wrap:wrap;}
+  .task-card .t{flex:1 1 200px; font-size:14px; font-weight:600;}
+  .task-card .meta{font-size:12px; color:var(--dim); width:100%;}
+  .badge{font-size:11px; padding:3px 9px; border-radius:999px; font-weight:700;}
+  .b-belum{background:var(--surface-2); color:var(--dim);} .b-proses{background:#fef3c7; color:#92400e;}
+  .b-terhambat{background:#fee2e2; color:#991b1b;} .b-selesai{background:#dcfce7; color:#166534;}
+  @media (prefers-color-scheme: dark){ .b-proses{background:#453309; color:#fcd34d;} .b-terhambat{background:#450a0a; color:#fca5a5;} .b-selesai{background:#052e16; color:#86efac;} }
+  .empty{border:1.5px dashed var(--border); border-radius:12px; padding:22px; text-align:center; color:var(--dim); font-size:13px;}
+  /* Bagian pekerjaan */
+  .catpills{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;}
+  .catpills button{background:var(--surface); color:var(--dim); border:1px solid var(--border); border-radius:999px; padding:6px 13px; font-size:12.5px;}
+  .catpills button.active{background:var(--accent); color:#fff; border-color:var(--accent);}
+  .grid{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  @media(max-width:700px){ .grid{grid-template-columns:1fr;} }
+  .work-card{border:1px solid var(--border); border-radius:12px; padding:14px;}
+  .work-card .wname{font-size:14px; font-weight:600; min-height:36px;}
+  .work-card .wpct{font-size:30px; font-weight:700; color:var(--accent); margin:6px 0 4px;}
+  .work-card .wbar{background:var(--surface-2); height:8px; border-radius:999px; overflow:hidden; margin-bottom:10px;}
+  .work-card .wbar > div{height:100%; background:var(--accent); transition:width .3s;}
+  .work-card .ctl{display:flex; gap:6px; flex-wrap:wrap; align-items:center;}
+  .work-card select{flex:1 1 110px; font-size:13px; padding:6px 8px;}
+  /* Timeline */
+  .phase{display:flex; gap:10px; align-items:flex-start; padding:12px; border:1px solid var(--border); border-radius:12px; margin-bottom:8px; flex-wrap:wrap;}
+  .phase .dot{width:12px; height:12px; border-radius:50%; background:#cbd5d1; margin-top:5px; flex:none;}
+  .phase.done .dot{background:#16a34a;} .phase.doing .dot{background:var(--amber);}
+  .phase .pname{flex:1 1 240px;} .phase .pname b{font-size:14px; display:block;} .phase .pname span{font-size:12px; color:var(--dim);}
+  /* Tim */
+  .chips{display:flex; gap:8px; flex-wrap:wrap;}
+  .chip{background:var(--surface-2); border:1px solid var(--border); color:var(--text); padding:5px 12px; border-radius:999px; font-size:13px; display:flex; gap:8px; align-items:center;}
+  .chip button{background:none; color:#dc2626; padding:0; font-size:14px;}
+  footer{text-align:center; font-size:12px; color:var(--dim); padding:0 16px 30px;}
 </style>
 </head>
 <body>
-<header>
-  <div class="wrap">
-    <h1>SMART-PYROCARTRIDGE</h1>
-    <p>Tracker Tim PKM-KC (Karsa Cipta) — Sistem Terpadu Reaktor Pirolisis Otomatis Berresirkulasi Syngas dan Kartrid Biochar Termodifikasi Tanin-Kitosan Berbasis IoT</p>
-    <div class="overall"><div id="overallBar"></div></div>
-    <div class="overall-label" id="overallLabel">Progres keseluruhan: 0%</div>
-    <span id="syncStatus">Memuat…</span>
-  </div>
-</header>
-<main>
-  <section>
-    <h2>Anggota Tim</h2>
-    <p class="hint">Tambahkan nama anggota tim. Nama yang ditambahkan akan muncul sebagai pilihan penanggung jawab.</p>
-    <div class="row" style="margin-bottom:12px;">
-      <input type="text" id="memberInput" placeholder="Nama anggota" style="flex:1 1 200px;">
-      <button onclick="addMember()">+ Tambah</button>
+<div class="wrap">
+  <div class="hero">
+    <div class="left">
+      <div class="label">Progres tim PKM</div>
+      <div class="big" id="overallPct">0%</div>
+      <div class="sub">SMART-PYROCARTRIDGE — PKM-KC (Karsa Cipta)</div>
+      <div class="bar"><div id="overallBar"></div></div>
+      <span id="syncStatus">Memuat…</span>
     </div>
-    <div class="chips" id="memberList"></div>
-  </section>
+    <div class="stats">
+      <div class="stat"><b id="statDone">0/0</b><span>Tugas selesai</span></div>
+      <div class="stat"><b id="statAvg">0%</b><span>Rata-rata bagian</span></div>
+      <div class="stat"><b id="statBlocked">0</b><span>Terhambat</span></div>
+    </div>
+  </div>
 
-  <section>
-    <h2>Bagian Pekerjaan</h2>
-    <p class="hint">Geser progres tiap bagian (0–100%) dan pilih penanggung jawabnya. Perubahan tersimpan otomatis dan terlihat oleh semua anggota tim.</p>
-    <div id="workList"></div>
-  </section>
+  <div class="title-block">
+    <h1>Tracker Tim PKM-KC</h1>
+    <p>Sistem Terpadu Reaktor Pirolisis Otomatis Berresirkulasi Syngas dan Kartrid Biochar Termodifikasi Tanin-Kitosan Berbasis IoT</p>
+  </div>
 
-  <section>
-    <h2>Timeline Tahapan</h2>
-    <p class="hint">Tahapan mengikuti rencana pelaksanaan 4 bulan / 16 minggu. Ubah status dan penanggung jawab tiap fase.</p>
-    <div id="phaseList"></div>
-  </section>
+  <nav class="pills">
+    <a href="#tugas">Tugas</a>
+    <a href="#bagian">Bagian Pekerjaan</a>
+    <a href="#timeline">Timeline</a>
+    <a href="#tim">Tim</a>
+  </nav>
 
-  <section>
-    <h2>Papan Tugas</h2>
-    <p class="hint">Tugas detail di luar daftar bagian pekerjaan — misalnya rapat, survei, atau belanja bahan.</p>
+  <section id="tugas">
+    <h2>Tugas</h2>
+    <p class="hint">Tugas detail tim — rapat, survei, belanja bahan, dan lainnya. Perubahan tersimpan otomatis dan terlihat oleh semua anggota tim.</p>
     <div class="taskform">
       <input type="text" id="taskTitle" placeholder="Nama tugas">
       <select id="taskOwner"></select>
@@ -104,25 +130,49 @@
       <input type="date" id="taskDue">
       <button onclick="addTask()">+ Tugas</button>
     </div>
-    <table>
-      <thead><tr><th>Tugas</th><th>Penanggung Jawab</th><th>Status</th><th>Tenggat</th><th></th></tr></thead>
-      <tbody id="taskBody"></tbody>
-    </table>
+    <div class="filters">
+      <input type="search" id="taskSearch" placeholder="Cari tugas…" oninput="render()">
+      <select id="taskFilterMember" onchange="render()"></select>
+      <select id="taskFilterStatus" onchange="render()">
+        <option value="">Semua status</option>
+        <option value="belum">Belum mulai</option>
+        <option value="proses">Sedang dikerjakan</option>
+        <option value="terhambat">Terhambat</option>
+        <option value="selesai">Selesai</option>
+      </select>
+    </div>
+    <div id="taskList"></div>
   </section>
-</main>
+
+  <section id="bagian">
+    <h2>Bagian Pekerjaan</h2>
+    <p class="hint">23 bagian dalam 5 kategori. Atur progres dengan tombol −10% / +10%, ubah status, dan pilih penanggung jawabnya.</p>
+    <div class="catpills" id="catPills"></div>
+    <div class="grid" id="workGrid"></div>
+  </section>
+
+  <section id="timeline">
+    <h2>Timeline Tahapan</h2>
+    <p class="hint">Tahapan mengikuti rencana pelaksanaan 4 bulan / 16 minggu. Ubah status dan penanggung jawab tiap fase.</p>
+    <div id="phaseList"></div>
+  </section>
+
+  <section id="tim">
+    <h2>Tim</h2>
+    <p class="hint">Tambahkan nama anggota tim. Nama yang ditambahkan akan muncul sebagai pilihan penanggung jawab.</p>
+    <div class="row" style="margin-bottom:12px;">
+      <input type="text" id="memberInput" placeholder="Nama anggota" style="flex:1 1 200px;">
+      <button onclick="addMember()">+ Tambah</button>
+    </div>
+    <div class="chips" id="memberList"></div>
+  </section>
+</div>
 <footer>Tracker Tim PKM-KC — data tersimpan bersama untuk seluruh tim.</footer>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
-/* ============================================================
-   KONFIGURASI FIREBASE — ISI BAGIAN INI
-   Setelah membuat project Firebase (lihat PANDUAN-PASANG.md),
-   tempel konfigurasi project kamu di bawah ini, menggantikan
-   nilai "ISI_DARI_FIREBASE" apa adanya.
-   Selama belum diisi, tracker berjalan dalam MODE DEMO:
-   data hanya tersimpan di browser ini (localStorage).
-   ============================================================ */
+/* Konfigurasi Firebase project tracker-pkm (konfigurasi web publik). */
 const firebaseConfig = {
   apiKey: "AIzaSyDzzwwXTIqkvn9wIUxiO0J647SBgPyS91I",
   authDomain: "tracker-pkm.firebaseapp.com",
@@ -159,10 +209,13 @@ const PHASES = [
   { name:"Bulan 3 (Minggu 9–12) — Integrasi IoT / Aplikasi & Uji Lab", desc:"Perakitan sensor dan aplikasi, pengujian laboratorium." },
   { name:"Bulan 4 (Minggu 13–16) — Uji Lapangan Closed-Loop & Laporan Akhir", desc:"Uji lapangan, evaluasi, dan penyusunan laporan akhir." }
 ];
+const STATUS_LABEL = { belum:"Belum mulai", dikerjakan:"Dikerjakan", review:"Review", selesai:"Selesai" };
+const TASK_BADGE = { belum:"b-belum", proses:"b-proses", terhambat:"b-terhambat", selesai:"b-selesai" };
+const TASK_LABEL = { belum:"Belum mulai", proses:"Sedang dikerjakan", terhambat:"Terhambat", selesai:"Selesai" };
 
 function seedState(){
   const work = [];
-  CATEGORIES.forEach(c => c.items.forEach(name => work.push({ id:c.key+"-"+work.length, cat:c.key, name, progress:0, owner:"" })));
+  CATEGORIES.forEach(c => c.items.forEach(name => work.push({ id:c.key+"-"+work.length, cat:c.key, name, progress:0, owner:"", status:"belum" })));
   return {
     members: [],
     work,
@@ -172,53 +225,94 @@ function seedState(){
 }
 
 let state = seedState();
-let db = null, docRef = null;
+let activeCat = "semua";
+let docRef = null;
 const LOCAL_KEY = "tracker-pkm-kc-v1";
 const statusEl = document.getElementById("syncStatus");
-
 function setStatus(txt){ statusEl.textContent = txt; }
+function esc(s){ return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;"); }
 
 function save(){
-  if (docRef){
-    docRef.set(state).catch(()=> setStatus("Gagal menyimpan — periksa koneksi internet"));
-  } else {
-    localStorage.setItem(LOCAL_KEY, JSON.stringify(state));
-  }
+  if (docRef){ docRef.set(state).catch(()=> setStatus("Gagal menyimpan — periksa koneksi internet")); }
+  else { localStorage.setItem(LOCAL_KEY, JSON.stringify(state)); }
   render();
 }
-
-function ownerOptions(selected){
-  let h = '<option value="">— Penanggung jawab —</option>';
+function ownerOptions(selected, firstLabel){
+  let h = '<option value="">'+(firstLabel||"— Penanggung jawab —")+'</option>';
   state.members.forEach(m => { h += '<option value="'+esc(m)+'"'+(m===selected?' selected':'')+'>'+esc(m)+'</option>'; });
   return h;
 }
-function esc(s){ return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;"); }
+function workStatus(w){
+  if (w.status) return w.status;
+  return Number(w.progress||0) >= 100 ? "selesai" : Number(w.progress||0) > 0 ? "dikerjakan" : "belum";
+}
 
 function render(){
-  // Anggota
-  const ml = document.getElementById("memberList");
-  ml.innerHTML = state.members.length ? "" : '<span style="font-size:13px;color:var(--muted)">Belum ada anggota — tambahkan nama tim kamu di atas.</span>';
-  state.members.forEach(m => {
-    const d = document.createElement("div"); d.className = "chip";
-    d.innerHTML = esc(m) + ' <button title="Hapus" onclick="removeMember(\''+esc(m)+'\')">×</button>';
-    ml.appendChild(d);
-  });
-  // Bagian pekerjaan
-  const wl = document.getElementById("workList"); wl.innerHTML = "";
-  CATEGORIES.forEach(c => {
-    const items = state.work.filter(w => w.cat === c.key);
-    if (!items.length) return;
-    const div = document.createElement("div"); div.className = "cat";
-    div.innerHTML = "<h3>"+c.label+"</h3>";
-    items.forEach(w => {
-      const row = document.createElement("div"); row.className = "item";
-      row.innerHTML = '<div class="name">'+esc(w.name)+'</div>'
-        + '<input type="range" min="0" max="100" step="10" value="'+w.progress+'" onchange="setProgress(\''+w.id+'\', this.value)">'
-        + '<div class="pct">'+w.progress+'%</div>'
-        + '<select onchange="setWorkOwner(\''+w.id+'\', this.value)">'+ownerOptions(w.owner)+'</select>';
-      div.appendChild(row);
+  // Hero
+  const total = state.work.reduce((a,w)=>a + Number(w.progress||0), 0);
+  const pct = state.work.length ? Math.round(total / state.work.length) : 0;
+  document.getElementById("overallPct").textContent = pct + "%";
+  document.getElementById("overallBar").style.width = pct + "%";
+  const doneTasks = state.tasks.filter(t => t.status === "selesai").length;
+  document.getElementById("statDone").textContent = doneTasks + "/" + state.tasks.length;
+  document.getElementById("statAvg").textContent = pct + "%";
+  document.getElementById("statBlocked").textContent = state.tasks.filter(t => t.status === "terhambat").length;
+  // Tugas: filter member options
+  const fm = document.getElementById("taskFilterMember");
+  const fmVal = fm.value;
+  fm.innerHTML = '<option value="">Semua anggota</option>' + state.members.map(m => '<option value="'+esc(m)+'"'+(m===fmVal?' selected':'')+'>'+esc(m)+'</option>').join("");
+  document.getElementById("taskOwner").innerHTML = ownerOptions("");
+  // Tugas: daftar kartu
+  const q = (document.getElementById("taskSearch").value || "").toLowerCase();
+  const fs = document.getElementById("taskFilterStatus").value;
+  const list = state.tasks.filter(t =>
+    (!q || t.title.toLowerCase().includes(q)) &&
+    (!fmVal || t.owner === fmVal) &&
+    (!fs || t.status === fs));
+  const tl = document.getElementById("taskList");
+  if (!state.tasks.length){
+    tl.innerHTML = '<div class="empty">Belum ada tugas. Tambahkan tugas pertama timmu lewat formulir di atas.</div>';
+  } else if (!list.length){
+    tl.innerHTML = '<div class="empty">Tidak ada tugas yang cocok dengan pencarian/filter ini.</div>';
+  } else {
+    tl.innerHTML = "";
+    list.forEach(t => {
+      const d = document.createElement("div"); d.className = "task-card";
+      d.innerHTML = '<div class="t">'+esc(t.title)+'</div>'
+        + '<span class="badge '+(TASK_BADGE[t.status]||"b-belum")+'">'+(TASK_LABEL[t.status]||t.status)+'</span>'
+        + '<button class="danger" onclick="removeTask(\''+t.id+'\')">Hapus</button>'
+        + '<div class="meta">Penanggung jawab: '+esc(t.owner||"—")+' · Tenggat: '+esc(t.due||"—")+'</div>';
+      tl.appendChild(d);
     });
-    wl.appendChild(div);
+  }
+  // Bagian pekerjaan: pill kategori
+  const cp = document.getElementById("catPills"); cp.innerHTML = "";
+  const mkPill = (key, label, count) => {
+    const b = document.createElement("button");
+    b.textContent = label + " (" + count + ")";
+    if (activeCat === key) b.className = "active";
+    b.onclick = () => { activeCat = key; render(); };
+    cp.appendChild(b);
+  };
+  mkPill("semua", "Semua", state.work.length);
+  CATEGORIES.forEach(c => mkPill(c.key, c.label, state.work.filter(w => w.cat === c.key).length));
+  // Bagian pekerjaan: kartu
+  const wg = document.getElementById("workGrid"); wg.innerHTML = "";
+  state.work.filter(w => activeCat === "semua" || w.cat === activeCat).forEach(w => {
+    const st = workStatus(w);
+    const card = document.createElement("div"); card.className = "work-card";
+    card.innerHTML = '<div class="wname">'+esc(w.name)+'</div>'
+      + '<div class="wpct">'+Number(w.progress||0)+'%</div>'
+      + '<div class="wbar"><div style="width:'+Number(w.progress||0)+'%"></div></div>'
+      + '<div class="ctl">'
+      + '<button class="step" onclick="stepProgress(\''+w.id+'\',-10)">−10%</button>'
+      + '<button class="step" onclick="stepProgress(\''+w.id+'\',10)">+10%</button>'
+      + '<select onchange="setWorkStatus(\''+w.id+'\', this.value)">'
+      +   Object.keys(STATUS_LABEL).map(k => '<option value="'+k+'"'+(st===k?' selected':'')+'>'+STATUS_LABEL[k]+'</option>').join("")
+      + '</select>'
+      + '<select onchange="setWorkOwner(\''+w.id+'\', this.value)">'+ownerOptions(w.owner)+'</select>'
+      + '</div>';
+    wg.appendChild(card);
   });
   // Timeline
   const pl = document.getElementById("phaseList"); pl.innerHTML = "";
@@ -234,28 +328,14 @@ function render(){
       + '<select onchange="setPhaseOwner(\''+p.id+'\', this.value)">'+ownerOptions(p.owner)+'</select>';
     pl.appendChild(div);
   });
-  // Tugas
-  const to = document.getElementById("taskOwner");
-  to.innerHTML = ownerOptions("");
-  const tb = document.getElementById("taskBody"); tb.innerHTML = "";
-  if (!state.tasks.length){
-    tb.innerHTML = '<tr><td colspan="5" style="color:var(--muted)">Belum ada tugas tambahan.</td></tr>';
-  }
-  state.tasks.forEach(t => {
-    const tr = document.createElement("tr");
-    const badge = { belum:"b-belum", proses:"b-proses", terhambat:"b-terhambat", selesai:"b-selesai" }[t.status] || "b-belum";
-    const label = { belum:"Belum mulai", proses:"Sedang dikerjakan", terhambat:"Terhambat", selesai:"Selesai" }[t.status] || t.status;
-    tr.innerHTML = "<td>"+esc(t.title)+"</td><td>"+esc(t.owner||"—")+"</td>"
-      + '<td><span class="badge '+badge+'">'+label+"</span></td>"
-      + "<td>"+esc(t.due||"—")+"</td>"
-      + '<td><button class="danger" onclick="removeTask(\''+t.id+'\')">Hapus</button></td>';
-    tb.appendChild(tr);
+  // Tim
+  const ml = document.getElementById("memberList");
+  ml.innerHTML = state.members.length ? "" : '<span style="font-size:13px;color:var(--dim)">Belum ada anggota — tambahkan nama tim kamu di atas.</span>';
+  state.members.forEach(m => {
+    const d = document.createElement("div"); d.className = "chip";
+    d.innerHTML = esc(m) + ' <button title="Hapus" onclick="removeMember(\''+esc(m)+'\')">×</button>';
+    ml.appendChild(d);
   });
-  // Progres keseluruhan
-  const total = state.work.reduce((a,w)=>a + Number(w.progress||0), 0);
-  const pct = state.work.length ? Math.round(total / state.work.length) : 0;
-  document.getElementById("overallBar").style.width = pct + "%";
-  document.getElementById("overallLabel").textContent = "Progres keseluruhan: " + pct + "% dari " + state.work.length + " bagian pekerjaan";
 }
 
 function addMember(){
@@ -271,7 +351,21 @@ function removeMember(name){
   state.tasks.forEach(t => { if (t.owner === name) t.owner = ""; });
   save();
 }
-function setProgress(id, v){ const w = state.work.find(x => x.id === id); if (w){ w.progress = Number(v); save(); } }
+function stepProgress(id, delta){
+  const w = state.work.find(x => x.id === id); if (!w) return;
+  w.progress = Math.max(0, Math.min(100, Number(w.progress||0) + delta));
+  if (w.progress >= 100) w.status = "selesai";
+  else if (w.progress > 0 && workStatus(w) === "belum") w.status = "dikerjakan";
+  else if (w.progress === 0) w.status = "belum";
+  save();
+}
+function setWorkStatus(id, v){
+  const w = state.work.find(x => x.id === id); if (!w) return;
+  w.status = v;
+  if (v === "selesai") w.progress = 100;
+  if (v === "belum") w.progress = 0;
+  save();
+}
 function setWorkOwner(id, v){ const w = state.work.find(x => x.id === id); if (w){ w.owner = v; save(); } }
 function setPhaseStatus(id, v){ const p = state.phases.find(x => x.id === id); if (p){ p.status = v; save(); } }
 function setPhaseOwner(id, v){ const p = state.phases.find(x => x.id === id); if (p){ p.owner = v; save(); } }
@@ -287,14 +381,12 @@ function addTask(){
 }
 function removeTask(id){ state.tasks = state.tasks.filter(t => t.id !== id); save(); }
 
-// Inisialisasi: Firebase bila konfigurasi sudah diisi, selain itu mode demo lokal.
 (function init(){
   const configured = firebaseConfig.apiKey && firebaseConfig.apiKey !== "ISI_DARI_FIREBASE";
   if (configured){
     try {
       firebase.initializeApp(firebaseConfig);
-      db = firebase.firestore();
-      docRef = db.collection("tracker").doc("tim-pkm");
+      docRef = firebase.firestore().collection("tracker").doc("tim-pkm");
       docRef.onSnapshot(snap => {
         if (snap.exists){ state = Object.assign(seedState(), snap.data()); }
         else { docRef.set(state); }
