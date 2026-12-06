@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tracker Tim PKM-KC — SMART-PYROCARTRIDGE</title>
+<style>
+  :root{
+    --bg:#0f2e2b; --bg2:#14532d; --card:#ffffff; --ink:#1f2937; --muted:#6b7280;
+    --teal:#0d9488; --teal-dark:#0f766e; --gold:#d4a017; --line:#e5e7eb;
+    --red:#dc2626; --amber:#d97706; --green:#16a34a;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{font-family:'Segoe UI',system-ui,sans-serif; background:#f3f4f1; color:var(--ink);}
+  header{background:linear-gradient(135deg,var(--bg),var(--bg2)); color:#fff; padding:28px 20px 22px;}
+  header .wrap{max-width:1000px; margin:0 auto;}
+  header h1{font-size:22px; letter-spacing:.3px;}
+  header p{opacity:.85; font-size:13px; margin-top:4px;}
+  .overall{margin-top:16px; background:rgba(255,255,255,.15); border-radius:999px; height:14px; overflow:hidden;}
+  .overall > div{height:100%; background:var(--gold); width:0%; transition:width .4s;}
+  .overall-label{font-size:12px; margin-top:6px; opacity:.9;}
+  #syncStatus{font-size:12px; margin-top:8px; display:inline-block; background:rgba(255,255,255,.15); padding:3px 10px; border-radius:999px;}
+  main{max-width:1000px; margin:0 auto; padding:20px 16px 60px;}
+  section{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; margin-bottom:18px;}
+  section h2{font-size:16px; margin-bottom:4px; color:var(--teal-dark);}
+  section .hint{font-size:12px; color:var(--muted); margin-bottom:12px;}
+  .row{display:flex; gap:8px; flex-wrap:wrap;}
+  input,select,button{font:inherit; font-size:14px;}
+  input[type=text],input[type=date],select{padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:#fff;}
+  button{background:var(--teal); color:#fff; border:none; padding:8px 14px; border-radius:8px; cursor:pointer;}
+  button:hover{background:var(--teal-dark);}
+  button.ghost{background:#fff; color:var(--teal-dark); border:1px solid var(--teal);}
+  button.danger{background:#fff; color:var(--red); border:1px solid #fecaca; padding:4px 8px; font-size:12px;}
+  .chips{display:flex; gap:8px; flex-wrap:wrap;}
+  .chip{background:#f0fdfa; border:1px solid #99f6e4; color:var(--teal-dark); padding:5px 12px; border-radius:999px; font-size:13px; display:flex; gap:8px; align-items:center;}
+  .chip button{background:none; color:var(--red); padding:0; font-size:14px;}
+  .cat{margin-top:14px;}
+  .cat h3{font-size:13px; text-transform:uppercase; letter-spacing:.6px; color:var(--muted); margin-bottom:8px;}
+  .item{display:flex; align-items:center; gap:10px; padding:9px 10px; border:1px solid var(--line); border-radius:10px; margin-bottom:8px; flex-wrap:wrap;}
+  .item .name{flex:1 1 200px; font-size:14px;}
+  .item input[type=range]{flex:0 1 130px; accent-color:var(--teal);}
+  .item .pct{width:42px; text-align:right; font-weight:600; font-size:13px;}
+  .item select{max-width:150px;}
+  .phase{display:flex; gap:10px; align-items:flex-start; padding:10px; border:1px solid var(--line); border-radius:10px; margin-bottom:8px; flex-wrap:wrap;}
+  .phase .dot{width:12px; height:12px; border-radius:50%; background:#d1d5db; margin-top:5px; flex:none;}
+  .phase.done .dot{background:var(--green);} .phase.doing .dot{background:var(--amber);}
+  .phase .pname{flex:1 1 240px;} .phase .pname b{font-size:14px; display:block;} .phase .pname span{font-size:12px; color:var(--muted);}
+  table{width:100%; border-collapse:collapse; font-size:14px;}
+  th,td{padding:8px 6px; border-bottom:1px solid var(--line); text-align:left; vertical-align:middle;}
+  th{font-size:12px; text-transform:uppercase; letter-spacing:.5px; color:var(--muted);}
+  .badge{font-size:11px; padding:2px 8px; border-radius:999px; font-weight:600;}
+  .b-belum{background:#f3f4f6; color:#374151;} .b-proses{background:#fef3c7; color:#92400e;}
+  .b-terhambat{background:#fee2e2; color:#991b1b;} .b-selesai{background:#dcfce7; color:#166534;}
+  .taskform{display:grid; grid-template-columns:2fr 1fr 1fr 1fr auto; gap:8px; margin-bottom:12px;}
+  @media(max-width:700px){ .taskform{grid-template-columns:1fr 1fr;} }
+  footer{text-align:center; font-size:12px; color:var(--muted); padding:0 16px 30px;}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>SMART-PYROCARTRIDGE</h1>
+    <p>Tracker Tim PKM-KC (Karsa Cipta) — Sistem Terpadu Reaktor Pirolisis Otomatis Berresirkulasi Syngas dan Kartrid Biochar Termodifikasi Tanin-Kitosan Berbasis IoT</p>
+    <div class="overall"><div id="overallBar"></div></div>
+    <div class="overall-label" id="overallLabel">Progres keseluruhan: 0%</div>
+    <span id="syncStatus">Memuat…</span>
+  </div>
+</header>
+<main>
+  <section>
+    <h2>Anggota Tim</h2>
+    <p class="hint">Tambahkan nama anggota tim. Nama yang ditambahkan akan muncul sebagai pilihan penanggung jawab.</p>
+    <div class="row" style="margin-bottom:12px;">
+      <input type="text" id="memberInput" placeholder="Nama anggota" style="flex:1 1 200px;">
+      <button onclick="addMember()">+ Tambah</button>
+    </div>
+    <div class="chips" id="memberList"></div>
+  </section>
+
+  <section>
+    <h2>Bagian Pekerjaan</h2>
+    <p class="hint">Geser progres tiap bagian (0–100%) dan pilih penanggung jawabnya. Perubahan tersimpan otomatis dan terlihat oleh semua anggota tim.</p>
+    <div id="workList"></div>
+  </section>
+
+  <section>
+    <h2>Timeline Tahapan</h2>
+    <p class="hint">Tahapan mengikuti rencana pelaksanaan 4 bulan / 16 minggu. Ubah status dan penanggung jawab tiap fase.</p>
+    <div id="phaseList"></div>
+  </section>
+
+  <section>
+    <h2>Papan Tugas</h2>
+    <p class="hint">Tugas detail di luar daftar bagian pekerjaan — misalnya rapat, survei, atau belanja bahan.</p>
+    <div class="taskform">
+      <input type="text" id="taskTitle" placeholder="Nama tugas">
+      <select id="taskOwner"></select>
+      <select id="taskStatus">
+        <option value="belum">Belum mulai</option>
+        <option value="proses">Sedang dikerjakan</option>
+        <option value="terhambat">Terhambat</option>
+        <option value="selesai">Selesai</option>
+      </select>
+      <input type="date" id="taskDue">
+      <button onclick="addTask()">+ Tugas</button>
+    </div>
+    <table>
+      <thead><tr><th>Tugas</th><th>Penanggung Jawab</th><th>Status</th><th>Tenggat</th><th></th></tr></thead>
+      <tbody id="taskBody"></tbody>
+    </table>
+  </section>
+</main>
+<footer>Tracker Tim PKM-KC — data tersimpan bersama untuk seluruh tim.</footer>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+/* ============================================================
+   KONFIGURASI FIREBASE — ISI BAGIAN INI
+   Setelah membuat project Firebase (lihat PANDUAN-PASANG.md),
+   tempel konfigurasi project kamu di bawah ini, menggantikan
+   nilai "ISI_DARI_FIREBASE" apa adanya.
+   Selama belum diisi, tracker berjalan dalam MODE DEMO:
+   data hanya tersimpan di browser ini (localStorage).
+   ============================================================ */
+const firebaseConfig = {
+  apiKey: "ISI_DARI_FIREBASE",
+  authDomain: "ISI_DARI_FIREBASE",
+  projectId: "ISI_DARI_FIREBASE",
+  storageBucket: "ISI_DARI_FIREBASE",
+  messagingSenderId: "ISI_DARI_FIREBASE",
+  appId: "ISI_DARI_FIREBASE"
+};
+
+const CATEGORIES = [
+  { key:"proposal", label:"Proposal", items:[
+    "Bab 1 — Pendahuluan","Bab 2 — Tinjauan Pustaka / Gambaran Teknologi","Bab 3 — Tahap Pelaksanaan",
+    "Bab 4 — Biaya dan Jadwal Kegiatan","Daftar Pustaka","Lampiran — Biodata Ketua, Anggota, dan Dosen Pendamping",
+    "Lampiran — Justifikasi Anggaran Kegiatan","Lampiran — Susunan Organisasi Tim dan Pembagian Tugas",
+    "Lampiran — Surat Pernyataan Ketua Pelaksana","Lampiran — Gambaran Teknologi","Lampiran — Hasil Turnitin (maks 25%)"
+  ]},
+  { key:"alat", label:"Alat & Bahan", items:[
+    "Reaktor Pirolisis (ESP32, termokopel K, resirkulasi syngas)","Fungsionalisasi Biochar (tanin kulit kakao + kitosan)","Kartrid Filtrasi-Fertigasi IoT (sensor pH / TDS-EC / turbidity / soil moisture)"
+  ]},
+  { key:"aplikasi", label:"Aplikasi & Bisnis Digital", items:[
+    "Aplikasi Mobile","Digital Batch Passport (QR ketertelusuran mutu)","Kalkulator Ekonomi Pupuk","Prediksi Titik Jenuh Kartrid (breakthrough prediction)"
+  ]},
+  { key:"data", label:"Data & Uji", items:[
+    "Verifikasi Data (tonase BPS Lampung, BOD/COD/nitrat DLH)","Uji Laboratorium","Uji Lapangan Closed-Loop"
+  ]},
+  { key:"laporan", label:"Laporan & Luaran", items:[
+    "Laporan Akhir","Publikasi / Promosi Media Sosial"
+  ]}
+];
+const PHASES = [
+  { name:"Tahap 0 — Penyusunan Proposal PKM-KC", desc:"Penulisan proposal, anggaran, dan jadwal kegiatan sampai siap submit." },
+  { name:"Bulan 1 (Minggu 1–4) — Preparasi & CAD", desc:"Persiapan bahan biomassa, desain CAD reaktor dan kartrid." },
+  { name:"Bulan 2 (Minggu 5–8) — Fabrikasi & Fungsionalisasi", desc:"Pembuatan reaktor pirolisis, fungsionalisasi biochar tanin-kitosan." },
+  { name:"Bulan 3 (Minggu 9–12) — Integrasi IoT / Aplikasi & Uji Lab", desc:"Perakitan sensor dan aplikasi, pengujian laboratorium." },
+  { name:"Bulan 4 (Minggu 13–16) — Uji Lapangan Closed-Loop & Laporan Akhir", desc:"Uji lapangan, evaluasi, dan penyusunan laporan akhir." }
+];
+
+function seedState(){
+  const work = [];
+  CATEGORIES.forEach(c => c.items.forEach(name => work.push({ id:c.key+"-"+work.length, cat:c.key, name, progress:0, owner:"" })));
+  return {
+    members: [],
+    work,
+    phases: PHASES.map((p,i)=>({ id:"fase-"+i, name:p.name, desc:p.desc, status:"belum", owner:"" })),
+    tasks: []
+  };
+}
+
+let state = seedState();
+let db = null, docRef = null;
+const LOCAL_KEY = "tracker-pkm-kc-v1";
+const statusEl = document.getElementById("syncStatus");
+
+function setStatus(txt){ statusEl.textContent = txt; }
+
+function save(){
+  if (docRef){
+    docRef.set(state).catch(()=> setStatus("Gagal menyimpan — periksa koneksi internet"));
+  } else {
+    localStorage.setItem(LOCAL_KEY, JSON.stringify(state));
+  }
+  render();
+}
+
+function ownerOptions(selected){
+  let h = '<option value="">— Penanggung jawab —</option>';
+  state.members.forEach(m => { h += '<option value="'+esc(m)+'"'+(m===selected?' selected':'')+'>'+esc(m)+'</option>'; });
+  return h;
+}
+function esc(s){ return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;"); }
+
+function render(){
+  // Anggota
+  const ml = document.getElementById("memberList");
+  ml.innerHTML = state.members.length ? "" : '<span style="font-size:13px;color:var(--muted)">Belum ada anggota — tambahkan nama tim kamu di atas.</span>';
+  state.members.forEach(m => {
+    const d = document.createElement("div"); d.className = "chip";
+    d.innerHTML = esc(m) + ' <button title="Hapus" onclick="removeMember(\''+esc(m)+'\')">×</button>';
+    ml.appendChild(d);
+  });
+  // Bagian pekerjaan
+  const wl = document.getElementById("workList"); wl.innerHTML = "";
+  CATEGORIES.forEach(c => {
+    const items = state.work.filter(w => w.cat === c.key);
+    if (!items.length) return;
+    const div = document.createElement("div"); div.className = "cat";
+    div.innerHTML = "<h3>"+c.label+"</h3>";
+    items.forEach(w => {
+      const row = document.createElement("div"); row.className = "item";
+      row.innerHTML = '<div class="name">'+esc(w.name)+'</div>'
+        + '<input type="range" min="0" max="100" step="10" value="'+w.progress+'" onchange="setProgress(\''+w.id+'\', this.value)">'
+        + '<div class="pct">'+w.progress+'%</div>'
+        + '<select onchange="setWorkOwner(\''+w.id+'\', this.value)">'+ownerOptions(w.owner)+'</select>';
+      div.appendChild(row);
+    });
+    wl.appendChild(div);
+  });
+  // Timeline
+  const pl = document.getElementById("phaseList"); pl.innerHTML = "";
+  state.phases.forEach(p => {
+    const div = document.createElement("div");
+    div.className = "phase" + (p.status==="selesai" ? " done" : p.status==="proses" ? " doing" : "");
+    div.innerHTML = '<div class="dot"></div>'
+      + '<div class="pname"><b>'+esc(p.name)+'</b><span>'+esc(p.desc)+'</span></div>'
+      + '<select onchange="setPhaseStatus(\''+p.id+'\', this.value)">'
+      +   '<option value="belum"'+(p.status==="belum"?" selected":"")+'>Belum mulai</option>'
+      +   '<option value="proses"'+(p.status==="proses"?" selected":"")+'>Sedang berjalan</option>'
+      +   '<option value="selesai"'+(p.status==="selesai"?" selected":"")+'>Selesai</option></select>'
+      + '<select onchange="setPhaseOwner(\''+p.id+'\', this.value)">'+ownerOptions(p.owner)+'</select>';
+    pl.appendChild(div);
+  });
+  // Tugas
+  const to = document.getElementById("taskOwner");
+  to.innerHTML = ownerOptions("");
+  const tb = document.getElementById("taskBody"); tb.innerHTML = "";
+  if (!state.tasks.length){
+    tb.innerHTML = '<tr><td colspan="5" style="color:var(--muted)">Belum ada tugas tambahan.</td></tr>';
+  }
+  state.tasks.forEach(t => {
+    const tr = document.createElement("tr");
+    const badge = { belum:"b-belum", proses:"b-proses", terhambat:"b-terhambat", selesai:"b-selesai" }[t.status] || "b-belum";
+    const label = { belum:"Belum mulai", proses:"Sedang dikerjakan", terhambat:"Terhambat", selesai:"Selesai" }[t.status] || t.status;
+    tr.innerHTML = "<td>"+esc(t.title)+"</td><td>"+esc(t.owner||"—")+"</td>"
+      + '<td><span class="badge '+badge+'">'+label+"</span></td>"
+      + "<td>"+esc(t.due||"—")+"</td>"
+      + '<td><button class="danger" onclick="removeTask(\''+t.id+'\')">Hapus</button></td>';
+    tb.appendChild(tr);
+  });
+  // Progres keseluruhan
+  const total = state.work.reduce((a,w)=>a + Number(w.progress||0), 0);
+  const pct = state.work.length ? Math.round(total / state.work.length) : 0;
+  document.getElementById("overallBar").style.width = pct + "%";
+  document.getElementById("overallLabel").textContent = "Progres keseluruhan: " + pct + "% dari " + state.work.length + " bagian pekerjaan";
+}
+
+function addMember(){
+  const inp = document.getElementById("memberInput");
+  const name = inp.value.trim(); if (!name) return;
+  if (!state.members.includes(name)) state.members.push(name);
+  inp.value = ""; save();
+}
+function removeMember(name){
+  state.members = state.members.filter(m => m !== name);
+  state.work.forEach(w => { if (w.owner === name) w.owner = ""; });
+  state.phases.forEach(p => { if (p.owner === name) p.owner = ""; });
+  state.tasks.forEach(t => { if (t.owner === name) t.owner = ""; });
+  save();
+}
+function setProgress(id, v){ const w = state.work.find(x => x.id === id); if (w){ w.progress = Number(v); save(); } }
+function setWorkOwner(id, v){ const w = state.work.find(x => x.id === id); if (w){ w.owner = v; save(); } }
+function setPhaseStatus(id, v){ const p = state.phases.find(x => x.id === id); if (p){ p.status = v; save(); } }
+function setPhaseOwner(id, v){ const p = state.phases.find(x => x.id === id); if (p){ p.owner = v; save(); } }
+function addTask(){
+  const title = document.getElementById("taskTitle").value.trim(); if (!title) return;
+  state.tasks.push({
+    id: "t" + Date.now(), title,
+    owner: document.getElementById("taskOwner").value,
+    status: document.getElementById("taskStatus").value,
+    due: document.getElementById("taskDue").value
+  });
+  document.getElementById("taskTitle").value = ""; save();
+}
+function removeTask(id){ state.tasks = state.tasks.filter(t => t.id !== id); save(); }
+
+// Inisialisasi: Firebase bila konfigurasi sudah diisi, selain itu mode demo lokal.
+(function init(){
+  const configured = firebaseConfig.apiKey && firebaseConfig.apiKey !== "ISI_DARI_FIREBASE";
+  if (configured){
+    try {
+      firebase.initializeApp(firebaseConfig);
+      db = firebase.firestore();
+      docRef = db.collection("tracker").doc("tim-pkm");
+      docRef.onSnapshot(snap => {
+        if (snap.exists){ state = Object.assign(seedState(), snap.data()); }
+        else { docRef.set(state); }
+        setStatus("Tersambung — data tersinkron untuk semua anggota tim");
+        render();
+      }, () => setStatus("Tidak bisa tersambung ke database — periksa konfigurasi Firebase"));
+    } catch(e){ setStatus("Konfigurasi Firebase bermasalah — berjalan dalam mode demo"); loadLocal(); }
+  } else { loadLocal(); }
+  function loadLocal(){
+    try { const raw = localStorage.getItem(LOCAL_KEY); if (raw) state = Object.assign(seedState(), JSON.parse(raw)); } catch(e){}
+    setStatus("Mode demo — data hanya tersimpan di browser ini. Isi konfigurasi Firebase agar bisa diisi bersama tim.");
+    render();
+  }
+})();
+</script>
+</body>
+</html>
